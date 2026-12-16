@@ -313,7 +313,7 @@ describe('review, draft, and approval', () => {
     expect(drafted.statusCode).toBe(200);
     expect(drafted.json().draft.body).not.toMatch(/\bUSD 9,999\b/);
     const draftId = drafted.json().draft.id as string;
-    const editedBody = drafted.json().draft.body.replace('[Your name]', 'Anandteertha');
+    const editedBody = drafted.json().draft.body.replace('[Your name]', 'Avery Reviewer');
     const edited = await ctx.app.inject({
       method: 'PATCH',
       url: `/api/v1/drafts/${draftId}`,
@@ -332,7 +332,7 @@ describe('review, draft, and approval', () => {
     });
     expect(approved.statusCode).toBe(200);
     expect(approved.json().email.status).toBe('APPROVED');
-    expect(approved.json().approvedSnapshot.body).toContain('Anandteertha');
+    expect(approved.json().approvedSnapshot.body).toContain('Avery Reviewer');
     expect(approved.json().approvedSnapshot.body).not.toContain('[Your name]');
     const again = await post(ctx.app, `/api/v1/drafts/${draftId}/approve`, {
       expectedDraftVersion: edited.json().draft.version,
@@ -352,7 +352,7 @@ describe('review, draft, and approval', () => {
       body: string;
       approved_at: string;
     };
-    expect(snapshot.body).toContain('Anandteertha');
+    expect(snapshot.body).toContain('Avery Reviewer');
     expect(snapshot.approved_at).toBeTruthy();
   });
 

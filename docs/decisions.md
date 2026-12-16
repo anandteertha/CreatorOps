@@ -2,7 +2,7 @@
 
 ## SQLite instead of a hosted database
 
-The prototype is one local user and a few dozen synthetic rows. SQLite in WAL mode gives a file you can delete and reseed, foreign keys, and unique constraints that settle duplicate imports. A network database would add setup without changing the review rules. Multiple server processes are not supported; they would serialize on the file lock and the in-memory rate limit would not be shared.
+CreatorOps is one local user and a few dozen messages. SQLite in WAL mode gives a file you can delete and reseed, foreign keys, and unique constraints that settle duplicate imports. A network database would add setup without changing the review rules. Multiple server processes are not supported; they would serialize on the file lock and the in-memory rate limit would not be shared.
 
 ## Drizzle with a handwritten migration
 
@@ -10,7 +10,7 @@ Drizzle maps the tables for queries. The SQL file in `apps/api/migrations` is wh
 
 ## Zod after structured output
 
-The live adapter can request `json_schema` or `json_object`. Either way the server parses with Zod and then runs the evidence checks. JSON mode is not treated as validation. Unknown keys are rejected. The fixture provider returns the same kind of object, or a deliberate failure, so both modes share `postProcess`.
+The live adapter can request `json_schema` or `json_object`. Either way the server parses with Zod and then runs the evidence checks. JSON mode is not treated as validation. Unknown keys are rejected. The built-in extractor returns the same kind of object, or a deliberate failure, so both modes share `postProcess`.
 
 ## Priority is a function, not a model score
 
@@ -18,7 +18,7 @@ The product claim is that a missing budget stays missing and that priority can b
 
 ## Synchronous analysis
 
-A local demo does not need a queue. Analyze and draft block the HTTP call until the provider budget ends or the result is saved. The UI disables the button while the request is in flight. The lease still exists so a crashed call can be retried instead of staying in `PROCESSING`. A queue would matter if many users analyzed mail at once. That is not this prototype.
+One local user does not need a queue. Analyze and draft block the HTTP call until the provider budget ends or the result is saved. The UI disables the button while the request is in flight. The lease still exists so a crashed call can be retried instead of staying in `PROCESSING`. A queue would matter if many users analyzed mail at once.
 
 ## A person approves a revision
 
@@ -26,7 +26,7 @@ Generating a draft does not approve it. Approval names the draft version and the
 
 ## One provider interface
 
-`AiProvider.extract` and `AiProvider.draft` return unknown JSON. They do not receive a database handle. Fixture controls are selected by `externalMessageId` (`fixture-control:invalid-json`, and the other controls used in tests). There is no HTTP route that toggles a failure. Pasted mail that is not in the catalog goes through `deterministicExtract`, which is a conservative parser and is labeled as not a live model.
+`AiProvider.extract` and `AiProvider.draft` return unknown JSON. They do not receive a database handle. The built-in extractor selects a failure case from `externalMessageId` (`fixture-control:invalid-json`, and the other controls used in tests). There is no HTTP route that toggles a failure. Pasted mail that is not in the catalog goes through `deterministicExtract`, which is a conservative parser and is labeled as not a live model.
 
 ## Corrections can reopen review
 

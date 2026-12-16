@@ -13,7 +13,7 @@ async function openEmail(page: Page, id: string) {
 
 test('approves the F01 golden path and keeps it after reload', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('DEMO MODE')).toBeVisible();
+  await expect(page.getByText('Built-in', { exact: true })).toBeVisible();
   await expect(page.getByText('14 in inbox')).toBeVisible();
   await page.getByRole('link', { name: /F01 Partnership/ }).click();
   await page.getByRole('button', { name: 'Analyze email' }).click();

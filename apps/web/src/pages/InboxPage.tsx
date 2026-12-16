@@ -185,7 +185,7 @@ export function InboxPage() {
             <p className="eyebrow">Review workspace</p>
             <h2>Select an email to review the original message, extraction, and reply.</h2>
             <ol>
-              <li>Open a synthetic message.</li>
+              <li>Open a message.</li>
               <li>Analyze it and check every quote.</li>
               <li>Acknowledge anything that is still unknown.</li>
               <li>Approve a saved reply. Nothing is sent.</li>

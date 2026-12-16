@@ -23,5 +23,5 @@ for (const entry of CATALOG) {
   else created += 1;
 }
 console.log(`Seed complete. Created ${created}, already present ${existing}.`);
-console.log('All messages are synthetic. No email is sent.');
+console.log('Seed complete. No email is sent.');
 database.sqlite.close();

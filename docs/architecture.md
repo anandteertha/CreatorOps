@@ -8,7 +8,7 @@ flowchart LR
   API --> S[Workflow service]
   S --> DB[(SQLite)]
   S --> P[Provider interface]
-  P --> F[Fixture provider]
+  P --> F[Built-in extractor]
   P --> L[OpenAI-compatible adapter]
   S --> V[Schema and evidence checks]
   V --> R[Priority rules]
@@ -26,9 +26,9 @@ flowchart LR
 | Workflow | `apps/api/src/services/operations.ts` | Import, analyze, correct, review, draft, approve, archive, reopen |
 | Persistence | `apps/api/src/db` | better-sqlite3, Drizzle, one SQL migration |
 | Evidence and priority | `apps/api/src/domain` | Quote checks, money parsing, flags, scores, draft policy, state machine |
-| Providers | `apps/api/src/providers` | Fixture catalog and OpenAI-compatible chat completions |
+| Providers | `apps/api/src/providers` | Built-in extractor and OpenAI-compatible chat completions |
 | Inbox | `apps/web/src` | List, detail, corrections, review, draft editor |
-| Fixtures | `apps/api/src/fixtures/catalog.ts` | The only copy of the seeded messages and curated model responses |
+| Included messages | `apps/api/src/fixtures/catalog.ts` | The only copy of the seeded messages and curated model responses |
 
 The web app calls `/api/v1`. In development, Vite proxies that prefix to port 3001. `npm start` serves `apps/web/dist` from the API so the browser is same-origin.
 
@@ -88,7 +88,7 @@ High is 70 or more. Medium is 40–69. Low is below 40. Spam is forced Low. Unkn
 | Malformed model output | Zod rejects unknown keys and illegal values. One repair call, then `FAILED`. No opportunity is written for an invalid payload. | A schema-valid but wrong extraction can still be stored when the quote literally contains the claimed text. |
 | Duplicate import or double-click | Unique indexes and the processing token. A second analyze while `PROCESSING` returns 409. | Two OS processes can still queue on SQLite. This build is one local process. |
 | Stale edit | `expectedVersion` on corrections, review, draft edits, and approval. | A client that ignores 409 can show an old form until it reloads. The server does not apply the stale write. |
-| Secret exposure | Keys are read from the server environment. `.env` is gitignored. The web bundle does not receive the key. Errors are scrubbed. | A live call transmits the synthetic email to that provider. Logs include route and error code, not the email body. |
+| Secret exposure | Keys are read from the server environment. `.env` is gitignored. The web bundle does not receive the key. Errors are scrubbed. | A live call transmits the email text to that provider. Logs include route and error code, not the email body. |
 | XSS from email HTML | Bodies and drafts are rendered as text. The app does not fetch URLs from the message. | A very long message can still be awkward to read. It cannot execute markup. |
 | Transient provider failure | Timeouts, bounded retries, lease recovery, and a persisted error the UI can retry. | A live outage still ends in `FAILED` after the budget. Nothing is sent. |
 

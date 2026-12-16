@@ -13,7 +13,7 @@ dotenv.config({ path: path.join(repoRoot, '.env') });
 
 const config = loadConfig();
 if (!['127.0.0.1', 'localhost', '::1'].includes(config.host) && process.env.ALLOW_NON_LOOPBACK !== 'true') {
-  throw new Error('Refusing to bind a non-loopback host. This prototype is single-user and local.');
+  throw new Error('Refusing to bind a non-loopback host. CreatorOps is single-user and stays on loopback unless ALLOW_NON_LOOPBACK=true.');
 }
 
 const database = openDatabase(resolveDatabaseFile(config.databaseUrl));

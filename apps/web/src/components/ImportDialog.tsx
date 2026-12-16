@@ -60,8 +60,8 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         aria-labelledby="import-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <h2 id="import-title">Import a synthetic email</h2>
-        <p className="muted">Paste a fictional message. CreatorOps stores it locally and does not send email.</p>
+        <h2 id="import-title">Import an email</h2>
+        <p className="muted">Paste the message. CreatorOps stores it locally and does not send email.</p>
         {error ? <div className="alert">{error}</div> : null}
         <form className="form-grid" onSubmit={(event) => void submit(event)}>
           <label className="field">

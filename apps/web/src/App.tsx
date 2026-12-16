@@ -19,12 +19,12 @@ export function App() {
         <header className="topbar">
           <div className="brand">
             CreatorOps
-            <small>Synthetic partnership inbox</small>
+            <small>Partnership inbox</small>
           </div>
           {health ? (
             <span className={health.provider.simulated ? 'badge' : 'badge live'}>
-              {health.provider.simulated ? 'DEMO MODE' : 'LIVE AI'}
-              <span className="badge-model"> · {health.provider.model}</span>
+              {health.provider.simulated ? 'Built-in' : 'Live model'}
+              {health.provider.simulated ? null : <span className="badge-model"> · {health.provider.model}</span>}
             </span>
           ) : (
             <span className="badge">Checking provider…</span>

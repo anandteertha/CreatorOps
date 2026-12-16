@@ -8,7 +8,7 @@ import { repoRoot } from '../paths.js';
 dotenv.config({ path: path.join(repoRoot, '.env') });
 
 if (!process.argv.includes('--yes')) {
-  console.error('This deletes the local SQLite database and reseeds synthetic mail. Re-run with --yes.');
+  console.error('This deletes the local SQLite database and reseeds the included messages. Re-run with --yes.');
   process.exit(1);
 }
 
@@ -31,5 +31,5 @@ const database = openDatabase(file);
 migrate(database);
 const ctx = { database, config, provider: createProvider(config), log: noopLog };
 for (const entry of CATALOG) importEmail(ctx, { ...entry, id: entry.recordId, seed: true });
-console.log(`Reset complete. Reseeded ${CATALOG.length} synthetic emails at ${file}.`);
+console.log(`Reset complete. Reseeded ${CATALOG.length} emails at ${file}.`);
 database.sqlite.close();

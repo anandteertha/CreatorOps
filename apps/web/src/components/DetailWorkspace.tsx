@@ -211,7 +211,7 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
                 void run(
                   'analyze',
                   () => api.analyze(emailId),
-                  detail.mode.simulated ? 'Analysis finished with the fixture provider.' : 'Analysis finished.',
+                  detail.mode.simulated ? 'Analysis finished with the built-in extractor.' : 'Analysis finished.',
                 )
               }
             >
@@ -330,8 +330,8 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
             ) : null}
             {detail.extraction ? (
               <p className="muted">
-                {detail.mode.simulated ? 'Fixture provider' : 'Live provider'} {detail.extraction.model}. Extraction took{' '}
-                {detail.extraction.processingMs} ms. This time is the recorded provider call, not a simulated typing delay.
+                {detail.mode.simulated ? 'Built-in extractor' : `Live model ${detail.extraction.model}`}. Extraction took{' '}
+                {detail.extraction.processingMs} ms.
                 {detail.mode.simulated ? ' No network model was called.' : ' The email text was sent to the configured provider.'}
               </p>
             ) : null}

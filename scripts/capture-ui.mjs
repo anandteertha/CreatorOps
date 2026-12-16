@@ -11,12 +11,12 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const base = 'http://127.0.0.1:5173';
 
 await page.goto(base);
-await page.getByText('DEMO MODE').waitFor();
+await page.getByText('Built-in', { exact: true }).waitFor();
 await page.getByRole('link', { name: /F01 Partnership/ }).waitFor();
 await page.screenshot({ path: path.join(out, 'inbox.png') });
 
 await page.getByLabel('Search inbox').fill('F14');
-await page.getByRole('link', { name: /F14 Synthetic/ }).waitFor();
+await page.getByRole('link', { name: /F14 Provider/ }).waitFor();
 const visibleSubjects = await page.locator('.messages .subject').allTextContents();
 if (visibleSubjects.length !== 1 || !visibleSubjects[0]?.includes('F14')) {
   throw new Error(`Search did not isolate F14: ${visibleSubjects.join(' | ')}`);

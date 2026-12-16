@@ -2,7 +2,7 @@
   "name": "creatorops",
   "private": true,
   "version": "1.0.0",
-  "description": "CreatorOps is a local partnership inbox that turns synthetic brand emails into reviewable opportunities.",
+  "description": "CreatorOps is a local partnership inbox that turns brand emails into reviewable opportunities.",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -18,7 +18,7 @@
     "db:seed": "npm run db:seed -w @creatorops/api",
     "db:reset": "npm run db:reset -w @creatorops/api",
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build -w @creatorops/contracts && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",

@@ -1,8 +1,6 @@
 # CreatorOps
 
-CreatorOps is a local inbox for synthetic brand emails. It extracts a partnership opportunity, shows the evidence for each fact, scores priority with explicit rules, and lets a person approve a reply. Approval stores an immutable snapshot. The application does not send email.
-
-This is an independent portfolio prototype. It is not an OVO product and it does not connect to a real inbox.
+CreatorOps is a local inbox for brand partnership email. It extracts an opportunity, shows the evidence for each fact, scores priority with explicit rules, and lets a person approve a reply. Approval stores an immutable snapshot. The application does not send email.
 
 ![Inbox](docs/screenshots/inbox.png)
 
@@ -12,24 +10,24 @@ This is an independent portfolio prototype. It is not an OVO product and it does
 
 ## What it does
 
-- Import a synthetic email. The same sender, subject, and body is stored once. Received time is not part of the fingerprint.
-- Analyze with a deterministic fixture provider, or with an OpenAI-compatible chat model when you configure one.
+- Import an email. The same sender, subject, and body is stored once. Received time is not part of the fingerprint.
+- Analyze with the built-in extractor, or with an OpenAI-compatible chat model when you configure one.
 - Keep a fact only when its quote is an exact substring of the subject, body, or sender. Missing budget, currency, dates, and deliverables stay missing.
 - Score priority from rules (partnership, follow-up, supported budget, supported deliverable, deadline within 14 days). Model confidence is not a score.
 - Require a person to acknowledge gaps, edit the reply, and confirm the exact saved revision.
 - Record an audit trail. Reopening an approved email keeps the approved snapshot.
 
-## Demo mode and live mode
+## Built-in and live extraction
 
-| | Demo (`AI_PROVIDER=fixture`) | Live (`AI_PROVIDER=openai`) |
+| | Built-in (`AI_PROVIDER=fixture`) | Live (`AI_PROVIDER=openai`) |
 |---|---|---|
 | Network model | Not called | Chat completions at `AI_BASE_URL` |
-| Model name | `fixture-deterministic-v1` | Whatever you set in `AI_MODEL` |
+| Header | `Built-in` | `Live model` and the configured model name |
 | API key | Not required | Required on the server only |
-| Same validation path | Yes | Yes. Invalid output is rejected, not replaced with a fixture |
+| Same validation path | Yes | Yes. Invalid output is rejected and is not replaced with a built-in result |
 | Sends email | No | No |
 
-The header shows `DEMO MODE` or `LIVE AI`. Live mode sends the synthetic email text to the configured provider.
+Live mode sends the email text to the configured provider.
 
 ## Setup
 
@@ -51,7 +49,7 @@ The API binds to loopback. Set `ALLOW_NON_LOOPBACK=true` only if you intentional
 
 `npm start` builds the API and web app, then serves both from http://127.0.0.1:3001.
 
-`npm run db:reset` deletes the local database and reseeds the synthetic messages. It asks you to pass `--yes`, which the npm script already does.
+`npm run db:reset` deletes the local database and loads the included messages again.
 
 Browser tests need Chromium:
 
@@ -61,27 +59,25 @@ npx playwright install chromium
 
 ## Checks
 
-These commands were run in this workspace on 16 December 2026:
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+npm run evaluate
+```
 
-| Command | Result |
-|---|---|
-| `npm run lint` | Passed |
-| `npm run typecheck` | Passed |
-| `npm test` | 24 passed (16 unit, 8 integration) |
-| `npm run test:e2e` | 6 passed |
-| `npm run evaluate` | Fixture sample 14. Schema-valid 13/14. Live provider **NOT RUN** |
-| `npm run test:coverage` | Domain logic 87.24% statements / 71.72% branches. See [docs/handoff.md](docs/handoff.md) |
-
-`npm test` does not need an API key. Do not treat the fixture report as live-model accuracy.
+`npm test` does not need an API key. `npm run evaluate` reports the built-in extractor. It does not measure a live model.
 
 ## No-send policy
 
-There is no send endpoint and no `SENT` status. Approval means the saved reply text and the opportunity version were accepted by a person. The UI says that no email will be sent.
+There is no send endpoint and no `SENT` status. Approval means a person accepted the saved reply text and the opportunity version. The UI says that no email will be sent.
 
 ## Limits
 
 - Single local user. The rate limit and processing lease live in this process.
-- The live adapter is implemented and covered by the same schema checks, but it was not called during evaluation.
+- Live extraction uses the same schema checks and runs only when `AI_PROVIDER=openai` and a server key are set.
 - Creator matching and a hosted deployment are not included.
 - Exact quote matching does not remove every bad inference. A person still has to review.
 - Priority for unknown and general inquiries cannot exceed Medium, and spam is forced Low.
@@ -90,6 +86,6 @@ There is no send endpoint and no `SENT` status. Approval means the saved reply t
 
 - [docs/architecture.md](docs/architecture.md) — components, data, threat model
 - [docs/decisions.md](docs/decisions.md) — why the stack looks like this
-- [docs/demo-script.md](docs/demo-script.md) — two-minute walkthrough
-- [docs/evaluation.md](docs/evaluation.md) — fixture results
-- [docs/handoff.md](docs/handoff.md) — how to review and extend the code
+- [docs/walkthrough.md](docs/walkthrough.md) — review a message from import through approval
+- [docs/evaluation.md](docs/evaluation.md) — built-in extractor results
+- [docs/development.md](docs/development.md) — tests, layout of the code, and current limits

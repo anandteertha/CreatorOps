@@ -530,11 +530,11 @@ export const CATALOG: CatalogEntry[] = [
     externalMessageId: 'fixture-control:invalid-json',
     senderName: 'Jamie Brooks',
     senderEmail: 'jamie.brooks@quartzquill.example',
-    subject: 'F14 Synthetic provider failure',
+    subject: 'F14 Provider response failed',
     body: [
       'Hello,',
       '',
-      'This synthetic message exists so the fixture provider can demonstrate a failed analysis for Quartz & Quill.',
+      'Quartz & Quill would like to partner on a short product story. I can send the brief if this is a fit.',
       '',
       'Jamie Brooks',
       'jamie.brooks@quartzquill.example',
