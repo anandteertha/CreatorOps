@@ -1,0 +1,39 @@
+{
+  "name": "creatorops",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CreatorOps is a local partnership inbox that turns synthetic brand emails into reviewable opportunities.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @creatorops/contracts && concurrently -n api,web -c cyan,green \"npm run dev -w @creatorops/api\" \"npm run dev -w @creatorops/web\"",
+    "start": "npm run build && node scripts/start.mjs",
+    "build": "npm run build -w @creatorops/contracts && npm run build -w @creatorops/api && npm run build -w @creatorops/web",
+    "db:migrate": "npm run db:migrate -w @creatorops/api",
+    "db:seed": "npm run db:seed -w @creatorops/api",
+    "db:reset": "npm run db:reset -w @creatorops/api",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "evaluate": "npm run evaluate -w @creatorops/api",
+    "format:check": "npm run lint"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "^2.1.8",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.17.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2",
+    "vitest": "^2.1.8"
+  }
+}

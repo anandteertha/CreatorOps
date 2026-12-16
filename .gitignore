@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+coverage/
+playwright-report/
+test-results/
+blob-report/
+data/*.db
+data/*.db-*
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
