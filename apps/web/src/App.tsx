@@ -39,13 +39,20 @@ export function App() {
         </header>
         <nav className="sidebar" aria-label="Primary">
           <Link to="/" aria-current={!deals && inMail ? 'page' : undefined}>
-            Inbox{counts ? ` (${counts.inbox})` : ''}
+            <span>Inbox</span>
+            {counts ? <span className="nav-count">{counts.inbox}</span> : null}
           </Link>
           <Link to="/?view=deals" aria-current={deals ? 'page' : undefined}>
-            Deals{counts ? ` (${counts.deals})` : ''}
+            <span>Deals</span>
+            {counts ? <span className="nav-count">{counts.deals}</span> : null}
           </Link>
-          <NavLink to="/activity">Activity</NavLink>
-          <NavLink to="/metrics">Metrics</NavLink>
+          <NavLink to="/activity">
+            <span>Activity</span>
+          </NavLink>
+          <NavLink to="/metrics">
+            <span>Metrics</span>
+          </NavLink>
+          <p className="sidebar-note">Local only. Replies stay on this machine.</p>
         </nav>
         <main id="main" className="main">
           <Outlet />

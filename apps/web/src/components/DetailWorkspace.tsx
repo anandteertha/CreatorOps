@@ -180,16 +180,56 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
   const blockers = opportunity?.flags.filter((flag) => flag === 'CONFLICTING_TERMS' || flag === 'UNVERIFIED_EVIDENCE') ?? [];
   const missingCovered = (opportunity?.missingFields ?? []).every((field) => acknowledged.includes(field));
 
+  const steps = workflowSteps(email.status);
+
   return (
     <article aria-busy={busy !== null}>
-      <Link className="back-link" to="/">
-        Back to inbox
-      </Link>
-      <h1>{email.subject}</h1>
-      <p className="muted">
-        {email.senderName ? `${email.senderName} · ` : ''}
-        {email.senderEmail} · {formatWhen(email.receivedAt)} · Status: {statusLabel(email.status)}
-      </p>
+      <div className="detail-head">
+        <Link className="back-link" to="/">
+          Back to inbox
+        </Link>
+        <p className="eyebrow">Status: {statusLabel(email.status)}</p>
+        <h1>{email.subject}</h1>
+        <p className="muted">
+          {email.senderName ? `${email.senderName} · ` : ''}
+          {email.senderEmail} · {formatWhen(email.receivedAt)}
+        </p>
+        <ol className="steps" aria-label="Review steps">
+          {steps.map((step) => (
+            <li key={step.label} className={step.state}>
+              {step.label}
+            </li>
+          ))}
+        </ol>
+        <p className="next-step">{nextStep(email.status)}</p>
+        <div className="actions">
+          {canAnalyze ? (
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() =>
+                void run(
+                  'analyze',
+                  () => api.analyze(emailId),
+                  detail.mode.simulated ? 'Analysis finished with the fixture provider.' : 'Analysis finished.',
+                )
+              }
+            >
+              {busy === 'analyze' ? 'Analyzing…' : email.status === 'FAILED' ? 'Retry analysis' : 'Analyze email'}
+            </button>
+          ) : null}
+          {['NEW', 'NEEDS_REVIEW', 'REVIEWED'].includes(email.status) ? (
+            <button type="button" className="secondary" disabled={busy !== null} onClick={() => void run('archive', () => api.archive(emailId), 'Email archived.')}>
+              Archive
+            </button>
+          ) : null}
+          {email.status === 'APPROVED' ? (
+            <button type="button" className="secondary" disabled={busy !== null} onClick={() => void run('reopen', () => api.reopen(emailId), 'Reopened. The approved snapshot was kept.')}>
+              Reopen
+            </button>
+          ) : null}
+        </div>
+      </div>
       {error ? (
         <div className="alert" role="alert">
           {error}
@@ -200,34 +240,6 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
           {email.lastErrorMessage}
         </div>
       ) : null}
-
-      <div className="actions">
-        {canAnalyze ? (
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() =>
-              void run(
-                'analyze',
-                () => api.analyze(emailId),
-                detail.mode.simulated ? 'Analysis finished with the fixture provider.' : 'Analysis finished.',
-              )
-            }
-          >
-            {busy === 'analyze' ? 'Analyzing…' : email.status === 'FAILED' ? 'Retry analysis' : 'Analyze email'}
-          </button>
-        ) : null}
-        {['NEW', 'NEEDS_REVIEW', 'REVIEWED'].includes(email.status) ? (
-          <button type="button" className="secondary" disabled={busy !== null} onClick={() => void run('archive', () => api.archive(emailId), 'Email archived.')}>
-            Archive
-          </button>
-        ) : null}
-        {email.status === 'APPROVED' ? (
-          <button type="button" className="secondary" disabled={busy !== null} onClick={() => void run('reopen', () => api.reopen(emailId), 'Reopened. The approved snapshot was kept.')}>
-            Reopen
-          </button>
-        ) : null}
-      </div>
 
       <section className="panel">
         <h2>Original email</h2>
@@ -269,7 +281,14 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
               <dt>Summary</dt>
               <dd>{opportunity.summary}</dd>
             </dl>
-            <h3>Priority {opportunity.priority} · score {opportunity.priorityScore}</h3>
+            <div className="score">
+              <div className="score-track" aria-hidden="true">
+                <div className={`score-fill ${opportunity.priority.toLowerCase()}`} style={{ width: `${opportunity.priorityScore}%` }} />
+              </div>
+              <p>
+                <strong>Priority {opportunity.priority}</strong> · score {opportunity.priorityScore}
+              </p>
+            </div>
             <p className="muted">Priority is calculated from rules, separately from the workflow status.</p>
             <ul className="reasons">
               {opportunity.priorityReasons.length === 0 ? <li>No qualifying rules fired.</li> : null}
@@ -404,7 +423,7 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
                       <option value="">Not specified</option>
                       {PLATFORMS.map((platform) => (
                         <option key={platform} value={platform}>
-                          {platform}
+                          {platformLabel(platform)}
                         </option>
                       ))}
                     </select>
@@ -607,6 +626,45 @@ export function DetailWorkspace({ emailId }: { emailId: string }) {
       ) : null}
     </article>
   );
+}
+
+function workflowSteps(status: string): Array<{ label: string; state: 'done' | 'current' | 'upcoming' }> {
+  const labels = ['Read', 'Analyze', 'Review', 'Draft', 'Approve'];
+  const stage =
+    status === 'APPROVED'
+      ? 5
+      : status === 'DRAFT_READY'
+        ? 4
+        : status === 'REVIEWED'
+          ? 3
+          : status === 'NEEDS_REVIEW'
+            ? 2
+            : 1;
+  return labels.map((label, index) => ({
+    label,
+    state: index < stage ? 'done' : index === stage ? 'current' : 'upcoming',
+  }));
+}
+
+function nextStep(status: string): string {
+  switch (status) {
+    case 'FAILED':
+      return 'Retry analysis. The previous attempt did not save an opportunity.';
+    case 'PROCESSING':
+      return 'Analysis is in progress.';
+    case 'NEEDS_REVIEW':
+      return 'Check the evidence, then confirm review. Correct a field first if a flag blocks it.';
+    case 'REVIEWED':
+      return 'Generate a reply from the reviewed record. It will not be sent.';
+    case 'DRAFT_READY':
+      return 'Save any edits, then approve that exact revision.';
+    case 'APPROVED':
+      return 'The approved snapshot is locked.';
+    case 'ARCHIVED':
+      return 'This message is archived.';
+    default:
+      return 'Analyze the email. Unknown values stay unknown.';
+  }
 }
 
 function provenanceLabel(value: string | undefined): string {

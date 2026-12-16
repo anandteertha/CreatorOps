@@ -122,14 +122,23 @@ export function InboxPage() {
             </select>
           </label>
         </div>
-        {loading ? <p>Loading inbox…</p> : null}
+        {loading ? (
+          <div className="skeleton-list" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        ) : null}
+        {loading ? <p className="sr-only">Loading inbox…</p> : null}
         {error ? (
           <div className="alert" role="alert">
             {error}
           </div>
         ) : null}
         {!loading && !error && items.length === 0 ? (
-          <p>{deals ? 'No extracted deals yet. Analyze a partnership, follow-up, or general inquiry to add one.' : 'No emails match these filters.'}</p>
+          <div className="empty-inline">
+            <p>{deals ? 'No extracted deals yet. Analyze a partnership, follow-up, or general inquiry to add one.' : 'No emails match these filters.'}</p>
+          </div>
         ) : null}
         <ul className="messages" aria-label="Inbox messages" tabIndex={0} onKeyDown={onListKeyDown}>
           {items.map((item) => (
@@ -144,7 +153,7 @@ export function InboxPage() {
                   <span className="chip">{statusLabel(item.status)}</span>
                   <span className="chip">{intentLabel(item.intent)}</span>
                   <span className={`chip ${item.priority?.toLowerCase() ?? ''}`}>{item.priority ?? 'No priority'}</span>
-                  {item.needsReview ? <span className="chip alert">Needs review</span> : null}
+                  {item.needsReview && item.status !== 'NEEDS_REVIEW' ? <span className="chip alert">Needs review</span> : null}
                 </span>
               </NavLink>
             </li>
@@ -169,7 +178,20 @@ export function InboxPage() {
         ) : null}
       </section>
       <section className="detail">
-        {id ? <DetailWorkspace emailId={id} /> : <p>Select an email to review the original message, extraction, and reply.</p>}
+        {id ? (
+          <DetailWorkspace emailId={id} />
+        ) : (
+          <div className="empty-detail">
+            <p className="eyebrow">Review workspace</p>
+            <h2>Select an email to review the original message, extraction, and reply.</h2>
+            <ol>
+              <li>Open a synthetic message.</li>
+              <li>Analyze it and check every quote.</li>
+              <li>Acknowledge anything that is still unknown.</li>
+              <li>Approve a saved reply. Nothing is sent.</li>
+            </ol>
+          </div>
+        )}
       </section>
     </div>
   );

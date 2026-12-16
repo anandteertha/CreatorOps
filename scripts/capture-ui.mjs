@@ -26,6 +26,8 @@ await page.goto(`${base}/emails/11111111-1111-4111-8111-111111111101`);
 await page.getByRole('button', { name: 'Analyze email' }).click();
 await page.getByTestId('budget-value').filter({ hasText: 'USD 5,000.00' }).waitFor();
 await page.getByText('Partnership intent').waitFor();
+await page.getByRole('status').waitFor({ state: 'hidden' });
+await page.getByRole('heading', { name: 'Opportunity' }).evaluate((element) => element.scrollIntoView({ block: 'start' }));
 await page.screenshot({ path: path.join(out, 'f01-analyzed.png') });
 
 await page.getByRole('button', { name: 'Confirm review' }).click();
@@ -39,9 +41,21 @@ await page.getByRole('button', { name: 'Approve this revision' }).click();
 await page.getByText('Status: Approved').waitFor();
 await page.getByRole('status').waitFor();
 await page.getByRole('status').waitFor({ state: 'hidden' });
+await page.evaluate(() => {
+  const root = globalThis.document;
+  const detail = root.querySelector('.detail');
+  const head = root.querySelector('.detail-head');
+  const panel = [...root.querySelectorAll('h2')].find((heading) => heading.textContent === 'Reply draft')?.closest('section');
+  if (!(detail instanceof globalThis.HTMLElement) || !(head instanceof globalThis.HTMLElement) || !(panel instanceof globalThis.HTMLElement)) return;
+  const top = panel.getBoundingClientRect().top - detail.getBoundingClientRect().top + detail.scrollTop;
+  detail.scrollTop = Math.max(0, top - head.offsetHeight - 16);
+});
 await page.screenshot({ path: path.join(out, 'f01-approved.png') });
 
 await page.setViewportSize({ width: 390, height: 844 });
+await page.locator('.detail').evaluate((node) => {
+  node.scrollTop = 0;
+});
 await page.screenshot({ path: path.join(out, 'f01-narrow.png') });
 const back = page.getByRole('link', { name: 'Back to inbox' });
 if (!(await back.isVisible())) throw new Error('Back link is hidden on a narrow viewport.');

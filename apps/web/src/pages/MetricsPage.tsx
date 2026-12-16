@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 import { ApiClientError, api } from '../api';
 import type { Metrics } from '../types';
 
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <section className="stat">
+      <h2>{label}</h2>
+      <p>{value}</p>
+    </section>
+  );
+}
+
 export function MetricsPage() {
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,27 +28,23 @@ export function MetricsPage() {
       <p className="muted">Counts come from the local database. Nothing here is a forecast or a model score.</p>
       {error ? <div className="alert">{error}</div> : null}
       {metrics ? (
-        <dl className="facts">
-          <dt>Processed</dt>
-          <dd>{metrics.processed}</dd>
-          <dt>Needs review</dt>
-          <dd>{metrics.needsReview}</dd>
-          <dt>Approved</dt>
-          <dd>{metrics.approved}</dd>
-          <dt>Failed</dt>
-          <dd>{metrics.failed}</dd>
-          <dt>Duplicate imports</dt>
-          <dd>{metrics.duplicateImports}</dd>
-          <dt>Deal records</dt>
-          <dd>{metrics.deals}</dd>
-          <dt>Average successful analysis</dt>
-          <dd>{metrics.averageSuccessfulProcessingMs == null ? 'Not specified' : `${metrics.averageSuccessfulProcessingMs} ms`}</dd>
-          <dt>Emails sent</dt>
-          <dd>{metrics.sendsEmail ? 'Yes' : 'None. Sending is not implemented.'}</dd>
-        </dl>
+        <div className="stat-grid">
+          <Stat label="Processed" value={String(metrics.processed)} />
+          <Stat label="Needs review" value={String(metrics.needsReview)} />
+          <Stat label="Approved" value={String(metrics.approved)} />
+          <Stat label="Failed" value={String(metrics.failed)} />
+          <Stat label="Duplicate imports" value={String(metrics.duplicateImports)} />
+          <Stat label="Deal records" value={String(metrics.deals)} />
+          <Stat
+            label="Average successful analysis"
+            value={metrics.averageSuccessfulProcessingMs == null ? 'Not specified' : `${metrics.averageSuccessfulProcessingMs} ms`}
+          />
+          <Stat label="Emails sent" value={metrics.sendsEmail ? 'Yes' : 'None'} />
+        </div>
       ) : null}
+      {metrics && !metrics.sendsEmail ? <p className="muted">Sending is not implemented.</p> : null}
       <p>
-        <a href="/api/v1/opportunities.csv">Download opportunities CSV</a>
+        <a className="button-link" href="/api/v1/opportunities.csv">Download opportunities CSV</a>
       </p>
     </div>
   );
